@@ -6,8 +6,7 @@ import { cn } from "cnfast";
 import Link from "next/link";
 import { Metadata } from "next";
 import { HomepageBackground } from "@/components/homepageBackground";
-import { TrendingResult } from "./trending/customizer/result";
-
+import { TrendingResult } from "./trending/customizer/result";s
 const blackOpsOne = Black_Ops_One({ weight: "400" });
 
 export const metadata: Metadata = {
