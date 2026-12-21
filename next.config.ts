@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
   compress: true,
   turbopack: {
     root: "./",
   },
+  agentRules: false,
   output: "standalone",
   typedRoutes: true,
   logging: {
@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
     browserToTerminal: true,
     incomingRequests: true,
     serverFunctions: true,
+  },
+  experimental: {
+    agentUpgrade: false,
+    agentFeedback: false,
+    optimizeServerReact: true,
+    optimizeCss: true,
+    optimizePackageImports: ["react", "react-dom"],
   },
   images: {
     remotePatterns: [
