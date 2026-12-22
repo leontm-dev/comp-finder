@@ -18,7 +18,7 @@ import React from "react";
 import { toast } from "sonner";
 import { TrendingResult } from "./result";
 
-export function TrendingCustomizerForm() {
+export function TrendingConfigurator() {
   const [result, setResult] = React.useState<TypeTrendingResult | null>(null);
   const [events, setEvents] = React.useState<
     { name: string; icon: string | null; id: string }[]
