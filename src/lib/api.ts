@@ -14,7 +14,7 @@ export async function callApiRoute<T, C extends string = string>(
   const url =
     process.env.NODE_ENV === "production"
       ? "https://api.comp-finder.leontm.me"
-      : "http://localhost:9090";
+      : "http://localhost:3030/v1";
   const response = await fetch(
     url + (route.startsWith("/") ? route : "/" + route) + queryString,
     config,
