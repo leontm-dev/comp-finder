@@ -1,6 +1,6 @@
-import { findComb, getTrending } from "./functions";
+import { findComp, getTrending } from "./functions";
 
 export const APIFinderCollection = {
-  findComb: findComb,
+  findComp,
   getTrending: getTrending,
 } as const;

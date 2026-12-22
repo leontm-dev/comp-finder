@@ -2,24 +2,9 @@
 
 import { encodeKAYO } from "@/lib/agent";
 import { callApiRoute } from "@/lib/api";
-import { CompResult } from "@/types/result.type";
-export type TrendingResult = Record<string, TrendingEvent>;
-export type TrendingEvent = Record<string, TrendingMap>;
-export type TrendingMap = Record<string, TrendingComp>;
-export type TrendingComp = {
-  teams: {
-    name: string;
-    icon: string;
-    playedCombCount: number;
-  }[];
-  patches: number[];
-  winsCount: number;
-  lossesCount: number;
-  mapsCount: number;
-};
-export type TrendingCompWithEventIds = TrendingComp & { eventIds: string[] };
+import { FinderResult } from "./types/result.types";
 
-export async function findComb(
+export async function findComp(
   agents: string[],
   map: string,
   eventIds?: string[],
@@ -29,7 +14,7 @@ export async function findComb(
   patchBehavior?: "above" | "on" | "below",
 ) {
   return await callApiRoute<
-    CompResult[],
+    FinderResult,
     | "eventIds"
     | "agents"
     | "map"
@@ -58,7 +43,7 @@ export async function findComb(
 export async function getTrending(patch: number, patchRange: number = 2) {
   return await callApiRoute<{
     events: { name: string; icon: string | null; id: string }[];
-    result: TrendingResult;
+    result: object;
   }>(
     "/finder/trending",
     {
