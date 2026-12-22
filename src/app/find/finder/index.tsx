@@ -43,12 +43,11 @@ import {
   useForm,
   type SubmitHandler,
 } from "@formisch/react";
-import { ClockArrowUp, Search, X } from "lucide-react";
+import { ClockArrowUp, Heart, Search, X } from "lucide-react";
 import Image from "next/image";
 import React from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
-import { FinderResult } from "./result";
 import {
   Drawer,
   DrawerContent,
@@ -65,10 +64,21 @@ import {
 } from "@/components/ui/accordion";
 import { useQueryState } from "nuqs";
 import { encodeKAYO } from "@/lib/agent";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarProvider,
+} from "@/components/ui/sidebar";
+import { SideHeader } from "@/components/base-layout/side-header";
+import Link from "next/link";
+import { FinderResultsDisplay } from "./results";
+import { type FinderResult } from "@/services/finder/types/result.types";
 
 export function CombFinderSelectionComponent() {
   const [resultsOpen, setResultsOpen] = React.useState<boolean>(false);
-  const [results, setResults] = React.useState<CompResult[]>([]);
+  const [results, setResults] = React.useState<FinderResult | null>();
   const [agents, setAgents] = React.useState<{ name: string; icon: string }[]>(
     [],
   );
@@ -260,7 +270,7 @@ export function CombFinderSelectionComponent() {
 
   const handleSubmit: SubmitHandler<typeof SettingsFormSchema> = (output) => {
     setLoading(true);
-    API.Finder.findComb(
+    API.Finder.findComp(
       output.agents,
       output.map.toString().toLowerCase(),
       output.events,
@@ -299,106 +309,16 @@ export function CombFinderSelectionComponent() {
       });
   };
   return (
-    <div className="relative flex h-full min-h-9/10 min-w-0 flex-1 flex-col items-center gap-4 border p-2 lg:flex-row lg:p-4">
-      <Drawer
-        open={resultsOpen}
-        onOpenChange={setResultsOpen}
-        direction="right"
-      >
-        <DrawerContent className="min-w-115 md:w-full">
-          <DrawerHeader>
-            <DrawerTitle>Search results</DrawerTitle>
-            <DrawerDescription>
-              {(results || []).length} individual results found. Click on them
-              to open their vlr.gg page.
-            </DrawerDescription>
-            <div className="flex flex-row items-center gap-2 text-xs">
-              <div className="flex flex-row items-center gap-1">
-                <span className="bg-primary aspect-square h-4"></span>
-                <span>Agent you selected</span>
-              </div>
-              <div className="flex flex-row items-center gap-1">
-                <span className="bg-muted aspect-square h-4"></span>
-                <span>Agent not out of your selection</span>
-              </div>
-            </div>
-          </DrawerHeader>
-          {results.length === 0 && (
-            <div className="flex h-full w-full flex-1 flex-col items-center justify-center bg-transparent">
-              <p className="text-sm italic">
-                No results found for your selection.
-              </p>
-            </div>
-          )}
-          <div className="no-scrollbar overflow-y-auto px-4">
-            <Accordion
-              multiple
-              defaultValue={
-                new Set(results.map((result) => result.event.title)).size === 1
-                  ? [results[0].event.title]
-                  : []
-              }
-            >
-              {Array.from(new Set(results.map((result) => result.event.title)))
-                .filter((event) => event !== null)
-                .map((event) => {
-                  const eventResults = results.filter(
-                    (r) => r.event.title === event,
-                  );
-                  if (eventResults.length === 0) return <></>;
-                  return (
-                    <AccordionItem key={event} value={event}>
-                      <AccordionTrigger>
-                        <div className="flex flex-row items-center gap-1">
-                          {eventResults[0].event.iconUrl && (
-                            <Image
-                              src={eventResults[0].event.iconUrl}
-                              height={30}
-                              width={30}
-                              alt=""
-                            />
-                          )}
-                          <p className="text-muted-foreground text-sm">
-                            {eventResults[0].event.title}
-                          </p>
-                        </div>
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <div className="flex flex-1 flex-row items-center justify-evenly gap-2 py-4">
-                          <span className="text-primary text-xs">
-                            {eventResults.filter((r) => r.won).length} Wins
-                          </span>
-                          <span className="text-muted-foreground text-xs">
-                            {eventResults.filter((r) => !r.won).length} Losses
-                          </span>
-                        </div>
-                        {eventResults.map((result) => (
-                          <FinderResult
-                            result={result}
-                            key={result.url + result.team.name}
-                            agents={agents}
-                            selectedAgents={getInput(form).agents}
-                          />
-                        ))}
-                      </AccordionContent>
-                    </AccordionItem>
-                  );
-                })}
-            </Accordion>
-          </div>
-        </DrawerContent>
-        <div className={cn("flex h-full flex-1 flex-col gap-4 p-4")}>
-          <div className="mb-4 flex flex-col gap-0">
-            <h1 className="decoration-primary text-xl underline">Find teams</h1>
-            <p className="text-sm">
-              Configure the search for teams by adjusting fields, filters and
-              agents
-            </p>
-          </div>
+    <SidebarProvider>
+      <Sidebar variant="floating">
+        <SidebarHeader>
+          <SideHeader text="Find" />
+        </SidebarHeader>
+        <SidebarContent>
           <Form
             of={form}
             onSubmit={handleSubmit}
-            className={cn("flex flex-col gap-2")}
+            className={cn("m-2 flex flex-col gap-2")}
           >
             <FormischField of={form} path={["map"]}>
               {(field) => (
@@ -419,7 +339,12 @@ export function CombFinderSelectionComponent() {
                       }}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a map" />
+                        <SelectValue placeholder="Select a map">
+                          {field.input
+                            ? field.input?.charAt(0).toUpperCase() +
+                              field.input?.slice(1)
+                            : "Select a map"}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {maps.map((map) => (
@@ -451,7 +376,7 @@ export function CombFinderSelectionComponent() {
             <FormischField of={form} path={["agents"]}>
               {(field) => (
                 <Field data-invalid={field.errors !== null}>
-                  <FieldLabel htmlFor="form-agents">comp</FieldLabel>
+                  <FieldLabel htmlFor="form-agents">Comp</FieldLabel>
                   {assetsLoading && (
                     <div className="flex flex-row items-center gap-2">
                       <Spinner /> Loading agents...
@@ -459,7 +384,7 @@ export function CombFinderSelectionComponent() {
                   )}
                   {!assetsLoading && (
                     <ToggleGroup
-                      className={"flex flex-row flex-wrap items-center gap-1"}
+                      className={"gap-0.25a grid grid-cols-4"}
                       multiple
                       value={field.input}
                       onValueChange={(value) => {
@@ -479,13 +404,15 @@ export function CombFinderSelectionComponent() {
                                   )
                                 }
                                 size={"lg"}
-                                className={"size-15 object-contain"}
+                                className={
+                                  "aspect-square! h-auto! w-full! p-1!"
+                                }
                                 value={agent.name.toLowerCase()}
                               >
                                 <Image
                                   src={agent.icon}
-                                  width={70}
-                                  height={70}
+                                  width={60}
+                                  height={60}
                                   className={cn(
                                     field.input.length === 5 &&
                                       !field.input.includes(
@@ -538,15 +465,15 @@ export function CombFinderSelectionComponent() {
                       )}
                     </InputGroup>
                     {eventsLoading && (
-                      <div className="flex flex-row items-center gap-2">
+                      <div className="text-muted-foreground flex flex-row items-center gap-2">
                         <Spinner /> Events are loading...
                       </div>
                     )}
                     {!eventsLoading && (
-                      <ScrollArea className={"h-50"}>
+                      <ScrollArea className={"h-50 w-full"}>
                         <ToggleGroup
                           className={
-                            "flex flex-row flex-wrap items-center gap-1"
+                            "flex flex-col items-start! justify-start gap-1"
                           }
                           value={field.input}
                           onValueChange={(value) => {
@@ -565,27 +492,27 @@ export function CombFinderSelectionComponent() {
                               <ToggleGroupItem
                                 value={ev.vlrId}
                                 key={ev.vlrId}
-                                className={"h-15"}
+                                className={"relative flex h-15 max-w-full"}
                                 size="lg"
                               >
-                                <div className="flex flex-row items-center gap-2">
-                                  {ev.icon && (
-                                    <Image
-                                      src={ev.icon}
-                                      alt="ev"
-                                      width={40}
-                                      height={40}
-                                      className="size-10"
-                                    />
-                                  )}
-                                  <div className="flex flex-col gap-0">
-                                    <p className="text-md">{ev.title}</p>
-                                    <p className="flex flex-row items-center gap-1">
-                                      <Badge variant={"outline"}>
-                                        {ev.region}
-                                      </Badge>
-                                    </p>
-                                  </div>
+                                {ev.icon && (
+                                  <Image
+                                    src={ev.icon}
+                                    alt="ev"
+                                    width={40}
+                                    height={40}
+                                    className="bg-muted size-10 p-1"
+                                  />
+                                )}
+                                <div className="flex flex-row gap-1">
+                                  <p className="text-md line-clamp-2 truncate text-start text-wrap">
+                                    {ev.title}
+                                  </p>
+                                  <p className="flex flex-row items-center gap-1">
+                                    <Badge variant={"outline"}>
+                                      {ev.region}
+                                    </Badge>
+                                  </p>
                                 </div>
                               </ToggleGroupItem>
                             ))}
@@ -605,168 +532,162 @@ export function CombFinderSelectionComponent() {
                 </Field>
               )}
             </FormischField>
-            <div
-              className={cn(
-                "grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-              )}
-            >
-              <FormischField of={form} path={["patch"]}>
-                {(field) => (
-                  <Field data-invalid={field.errors !== null}>
-                    <FieldLabel>Patch</FieldLabel>
-                    <InputGroup>
-                      <InputGroupAddon>
-                        <ClockArrowUp />
-                      </InputGroupAddon>
-                      <InputGroupInput
-                        type="number"
-                        step={0.01}
-                        defaultValue={field.input}
-                        onChange={(ev) => {
-                          if (ev.target.value.length === 0) {
-                            field.onChange(undefined);
-                            setPatchQueryParam(null);
-                            return;
-                          }
-
-                          setPatchQueryParam(parseFloat(ev.target.value));
-                          return field.onChange(parseFloat(ev.target.value));
-                        }}
-                        ref={field.props.ref}
-                        name={field.props.name}
-                        onBlur={field.props.onBlur}
-                      />
-                      <InputGroupAddon align={"inline-end"}>
-                        <InputGroupButton
-                          disabled={assetsLoading && !!currentPatch}
-                          onClick={() =>
-                            setInput(form, {
-                              input: currentPatch || undefined,
-                              path: ["patch"],
-                            })
-                          }
-                        >
-                          Use current
-                        </InputGroupButton>
-                      </InputGroupAddon>
-                    </InputGroup>
-                    <FieldDescription>
-                      Select a patch to be applied with the patch-behavior
-                      selected
-                    </FieldDescription>
-                    {field.errors && (
-                      <FieldError
-                        errors={field.errors.map((message) => ({ message }))}
-                      />
-                    )}
-                  </Field>
-                )}
-              </FormischField>
-              <FormischField of={form} path={["patchBehavior"]}>
-                {(field) => (
-                  <Field data-invalid={field.errors !== null}>
-                    <FieldLabel>Patch-Behavior: Consider games...</FieldLabel>
-                    <Select
-                      value={field.input}
-                      name={field.props.name}
-                      onValueChange={(value) => {
-                        field.onChange(value || undefined);
-                        setPatchBehaviorQueryParam(value);
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a patch-behavior" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value={"above"}>
-                          on and above this patch
-                        </SelectItem>
-                        <SelectItem value={"on"}>on this patch</SelectItem>
-                        <SelectItem value={"below"}>
-                          on and below this patch
-                        </SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FieldDescription>
-                      Patch behavior determines how the select patch is handle
-                      in comparison to the games in our database
-                    </FieldDescription>
-                    {field.errors && (
-                      <FieldError
-                        errors={field.errors.map((message) => ({ message }))}
-                      />
-                    )}
-                  </Field>
-                )}
-              </FormischField>
-              <FormischField of={form} path={["needsToHaveVod"]}>
-                {(field) => (
-                  <Field data-invalid={field.errors !== null}>
-                    <FieldLabel>Vod</FieldLabel>
-                    <div className="flex flex-row items-center gap-2">
-                      <Switch
-                        defaultChecked={field.input}
-                        onCheckedChange={(checked) => {
-                          field.onChange(checked);
-                          setNeedsToHaveVodQueryParam(checked);
-                        }}
-                        name={field.props.name}
-                      />
-                      <p className="text-md text-muted-foreground">
-                        {field.input
-                          ? "Require vods"
-                          : "Select games with and without vods"}
-                      </p>
-                    </div>
-                    <FieldDescription>
-                      Require resulting games to have a vod available
-                    </FieldDescription>
-                    {field.errors && (
-                      <FieldError
-                        errors={field.errors.map((message) => ({ message }))}
-                      />
-                    )}
-                  </Field>
-                )}
-              </FormischField>
-              <FormischField of={form} path={["winningState"]}>
-                {(field) => (
-                  <Field data-invalid={field.errors !== null}>
-                    <FieldLabel>State</FieldLabel>
-                    <ToggleGroup
-                      defaultValue={field.input ? [field.input] : ["both"]}
-                      onValueChange={(value) => {
-                        const v = value[0];
-                        if (!v || v === "both") {
-                          setWinningStateQueryParam(null);
+            <FormischField of={form} path={["patch"]}>
+              {(field) => (
+                <Field data-invalid={field.errors !== null}>
+                  <FieldLabel>Patch</FieldLabel>
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <ClockArrowUp />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      type="number"
+                      step={0.01}
+                      defaultValue={field.input}
+                      onChange={(ev) => {
+                        if (ev.target.value.length === 0) {
                           field.onChange(undefined);
+                          setPatchQueryParam(null);
                           return;
                         }
 
-                        setWinningStateQueryParam(v);
-                        field.onChange(v);
+                        setPatchQueryParam(parseFloat(ev.target.value));
+                        return field.onChange(parseFloat(ev.target.value));
                       }}
-                    >
-                      <ToggleGroupItem value="win">Only wins</ToggleGroupItem>
-                      <ToggleGroupItem value="both">
-                        Don&apos;t care
-                      </ToggleGroupItem>
-                      <ToggleGroupItem value="lost">
-                        Only losses
-                      </ToggleGroupItem>
-                    </ToggleGroup>
-                    <FieldDescription>
-                      Require a certain game state, e.g. win or lose
-                    </FieldDescription>
-                    {field.errors && (
-                      <FieldError
-                        errors={field.errors.map((message) => ({ message }))}
-                      />
-                    )}
-                  </Field>
-                )}
-              </FormischField>
-            </div>
+                      ref={field.props.ref}
+                      name={field.props.name}
+                      onBlur={field.props.onBlur}
+                    />
+                    <InputGroupAddon align={"inline-end"}>
+                      <InputGroupButton
+                        disabled={assetsLoading && !!currentPatch}
+                        onClick={() =>
+                          setInput(form, {
+                            input: currentPatch || undefined,
+                            path: ["patch"],
+                          })
+                        }
+                      >
+                        Use current
+                      </InputGroupButton>
+                    </InputGroupAddon>
+                  </InputGroup>
+                  <FieldDescription>
+                    Select a patch to be applied with the patch-behavior
+                    selected
+                  </FieldDescription>
+                  {field.errors && (
+                    <FieldError
+                      errors={field.errors.map((message) => ({ message }))}
+                    />
+                  )}
+                </Field>
+              )}
+            </FormischField>
+            <FormischField of={form} path={["patchBehavior"]}>
+              {(field) => (
+                <Field data-invalid={field.errors !== null}>
+                  <FieldLabel>Patch-Behavior: Consider games...</FieldLabel>
+                  <Select
+                    value={field.input}
+                    name={field.props.name}
+                    onValueChange={(value) => {
+                      field.onChange(value || undefined);
+                      setPatchBehaviorQueryParam(value);
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a patch-behavior" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={"above"}>
+                        on and above this patch
+                      </SelectItem>
+                      <SelectItem value={"on"}>on this patch</SelectItem>
+                      <SelectItem value={"below"}>
+                        on and below this patch
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FieldDescription>
+                    Patch behavior determines how the select patch is handle in
+                    comparison to the games in our database
+                  </FieldDescription>
+                  {field.errors && (
+                    <FieldError
+                      errors={field.errors.map((message) => ({ message }))}
+                    />
+                  )}
+                </Field>
+              )}
+            </FormischField>
+            <FormischField of={form} path={["needsToHaveVod"]}>
+              {(field) => (
+                <Field data-invalid={field.errors !== null}>
+                  <FieldLabel>Vod</FieldLabel>
+                  <div className="flex flex-row items-center gap-2">
+                    <Switch
+                      defaultChecked={field.input}
+                      onCheckedChange={(checked) => {
+                        field.onChange(checked);
+                        setNeedsToHaveVodQueryParam(checked);
+                      }}
+                      name={field.props.name}
+                    />
+                    <p className="text-muted-foreground text-xs">
+                      {field.input
+                        ? "Require vods"
+                        : "Select games with and without vods"}
+                    </p>
+                  </div>
+                  <FieldDescription>
+                    Require resulting games to have a vod available
+                  </FieldDescription>
+                  {field.errors && (
+                    <FieldError
+                      errors={field.errors.map((message) => ({ message }))}
+                    />
+                  )}
+                </Field>
+              )}
+            </FormischField>
+            <FormischField of={form} path={["winningState"]}>
+              {(field) => (
+                <Field data-invalid={field.errors !== null}>
+                  <FieldLabel>State</FieldLabel>
+                  <ToggleGroup
+                    variant={"outline"}
+                    defaultValue={field.input ? [field.input] : ["both"]}
+                    className={"gap-0"}
+                    onValueChange={(value) => {
+                      const v = value[0];
+                      if (!v || v === "both") {
+                        setWinningStateQueryParam(null);
+                        field.onChange(undefined);
+                        return;
+                      }
+
+                      setWinningStateQueryParam(v);
+                      field.onChange(v);
+                    }}
+                  >
+                    <ToggleGroupItem value="win">Only Ws</ToggleGroupItem>
+                    <ToggleGroupItem value="both">
+                      Don&apos;t care
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="lost">Only Ls</ToggleGroupItem>
+                  </ToggleGroup>
+                  <FieldDescription>
+                    Require a certain game state, e.g. win or lose
+                  </FieldDescription>
+                  {field.errors && (
+                    <FieldError
+                      errors={field.errors.map((message) => ({ message }))}
+                    />
+                  )}
+                </Field>
+              )}
+            </FormischField>
             <div className="flex flex-row items-center gap-2">
               <Button disabled={loading} type="submit" className={"w-min"}>
                 {loading ? (
@@ -778,13 +699,25 @@ export function CombFinderSelectionComponent() {
                   </>
                 )}
               </Button>
-              <DrawerTrigger asChild>
-                <Button variant={"secondary"}>Show results</Button>
-              </DrawerTrigger>
             </div>
           </Form>
-        </div>
-      </Drawer>
-    </div>
+        </SidebarContent>
+        <SidebarFooter>
+          <p className="flex flex-row items-center gap-2 text-xs">
+            Made with <Heart className="size-4 fill-pink-700" /> by{" "}
+            <Link href={"https://github.com/leontm-dev"}>LeonTM</Link>
+          </p>
+        </SidebarFooter>
+      </Sidebar>
+      <main className="m-2 flex h-full w-full flex-col gap-2">
+        <FinderResultsDisplay
+          agents={agents}
+          maps={maps}
+          selectedAgents={agentsQueryParam}
+          results={results}
+          loading={loading}
+        />
+      </main>
+    </SidebarProvider>
   );
 }
