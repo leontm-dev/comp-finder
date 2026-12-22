@@ -5,6 +5,7 @@ import { cn } from "cnfast";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const geistHeading = Geist({ subsets: ["latin"], variable: "--font-heading" });
 
@@ -53,8 +54,10 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <NuqsAdapter>
-            {children}
-            <Toaster />
+            <TooltipProvider>
+              {children}
+              <Toaster />
+            </TooltipProvider>
           </NuqsAdapter>
         </ThemeProvider>
       </body>
