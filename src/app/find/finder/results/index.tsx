@@ -19,19 +19,17 @@ export function FinderResultsDisplay(props: Props) {
     defaultValue: "events",
   });
   return (
-    <div className="flex h-full w-full flex-col gap-2">
-      {!props.results ||
-        (props.results.numberOfResults === 0 && (
-          <div className="flex h-full w-full flex-col items-center justify-center">
-            {props.loading && <Spinner className="text-primary" />}
-            {!props.loading && (
-              <p className="text-primary italic">
-                Currently there are no results to display, maybe adjust the
-                query
-              </p>
-            )}
-          </div>
-        ))}
+    <div className="relative flex h-full">
+      {(!props.results || props.results.numberOfResults === 0) && (
+        <div className="flex h-full w-full flex-col items-center justify-center">
+          {props.loading && <Spinner className="text-primary" />}
+          {!props.loading && (
+            <p className="text-primary italic">
+              Currently there are no results to display, maybe adjust the query
+            </p>
+          )}
+        </div>
+      )}
       {props.results && props.results.numberOfResults !== 0 && (
         <>
           <div className="border-muted flex flex-row flex-wrap items-center justify-between border p-2">

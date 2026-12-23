@@ -709,7 +709,7 @@ export function CombFinderSelectionComponent() {
           </p>
         </SidebarFooter>
       </Sidebar>
-      <main className="m-2 flex h-full w-full flex-col gap-2">
+      <main className="relative flex min-h-screen w-full min-w-0 flex-1 flex-col gap-2 p-2">
         <FinderResultsDisplay
           agents={agents}
           maps={maps}
