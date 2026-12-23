@@ -172,7 +172,7 @@ export function CombFinderSelectionComponent() {
   }, []);
 
   const SettingsFormSchema = v.object({
-    map: v.pipe(v.string("Please select a map")),
+    map: v.pipe(v.optional(v.string("Please select a map"))),
     agents: v.pipe(
       v.array(v.string()),
       v.maxLength(5, "You can only select a maximum of five agents"),
@@ -272,7 +272,7 @@ export function CombFinderSelectionComponent() {
     setLoading(true);
     API.Finder.findComp(
       output.agents,
-      output.map.toString().toLowerCase(),
+      output.map ? output.map.toLowerCase() : undefined,
       output.events,
       output.winningState
         ? output.winningState === "won"
@@ -320,59 +320,6 @@ export function CombFinderSelectionComponent() {
             onSubmit={handleSubmit}
             className={cn("m-2 flex flex-col gap-2")}
           >
-            <FormischField of={form} path={["map"]}>
-              {(field) => (
-                <Field data-invalid={field.errors !== null}>
-                  <FieldLabel htmlFor="form-map">Map</FieldLabel>
-                  {assetsLoading && (
-                    <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
-                      <Spinner /> Maps are being loaded in...
-                    </div>
-                  )}
-                  {!assetsLoading && (
-                    <Select
-                      defaultValue={field.input}
-                      name={field.props.name}
-                      onValueChange={(value) => {
-                        field.onChange(value || undefined);
-                        setMapQueryParam(value);
-                      }}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a map">
-                          {field.input
-                            ? field.input?.charAt(0).toUpperCase() +
-                              field.input?.slice(1)
-                            : "Select a map"}
-                        </SelectValue>
-                      </SelectTrigger>
-                      <SelectContent>
-                        {maps.map((map) => (
-                          <SelectItem
-                            value={
-                              map.name.charAt(0).toUpperCase() +
-                              map.name.slice(1)
-                            }
-                            key={map.name}
-                          >
-                            {map.name.charAt(0).toUpperCase()}
-                            {map.name.slice(1)}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                  <FieldDescription>
-                    Select a map this team is playing on
-                  </FieldDescription>
-                  {field.errors && (
-                    <FieldError
-                      errors={field.errors.map((message) => ({ message }))}
-                    />
-                  )}
-                </Field>
-              )}
-            </FormischField>
             <FormischField of={form} path={["agents"]}>
               {(field) => (
                 <Field data-invalid={field.errors !== null}>
@@ -432,6 +379,59 @@ export function CombFinderSelectionComponent() {
                   )}
                   <FieldDescription>
                     Select up to five agents that should be in your comp
+                  </FieldDescription>
+                  {field.errors && (
+                    <FieldError
+                      errors={field.errors.map((message) => ({ message }))}
+                    />
+                  )}
+                </Field>
+              )}
+            </FormischField>
+            <FormischField of={form} path={["map"]}>
+              {(field) => (
+                <Field data-invalid={field.errors !== null}>
+                  <FieldLabel htmlFor="form-map">Map</FieldLabel>
+                  {assetsLoading && (
+                    <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
+                      <Spinner /> Maps are being loaded in...
+                    </div>
+                  )}
+                  {!assetsLoading && (
+                    <Select
+                      defaultValue={field.input}
+                      name={field.props.name}
+                      onValueChange={(value) => {
+                        field.onChange(value || undefined);
+                        setMapQueryParam(value);
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a map">
+                          {field.input
+                            ? field.input?.charAt(0).toUpperCase() +
+                              field.input?.slice(1)
+                            : "Select a map"}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {maps.map((map) => (
+                          <SelectItem
+                            value={
+                              map.name.charAt(0).toUpperCase() +
+                              map.name.slice(1)
+                            }
+                            key={map.name}
+                          >
+                            {map.name.charAt(0).toUpperCase()}
+                            {map.name.slice(1)}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                  <FieldDescription>
+                    Select a map this team is playing on
                   </FieldDescription>
                   {field.errors && (
                     <FieldError

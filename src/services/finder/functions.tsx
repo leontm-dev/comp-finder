@@ -6,7 +6,7 @@ import { FinderResult } from "./types/result.types";
 
 export async function findComp(
   agents: string[],
-  map: string,
+  map?: string,
   eventIds?: string[],
   winningState?: "won" | "lost",
   needsToHaveVod?: boolean,
