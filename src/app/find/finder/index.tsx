@@ -325,7 +325,7 @@ export function CombFinderSelectionComponent() {
                 <Field data-invalid={field.errors !== null}>
                   <FieldLabel htmlFor="form-map">Map</FieldLabel>
                   {assetsLoading && (
-                    <div className="flex flex-row items-center gap-2">
+                    <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
                       <Spinner /> Maps are being loaded in...
                     </div>
                   )}
@@ -378,7 +378,7 @@ export function CombFinderSelectionComponent() {
                 <Field data-invalid={field.errors !== null}>
                   <FieldLabel htmlFor="form-agents">Comp</FieldLabel>
                   {assetsLoading && (
-                    <div className="flex flex-row items-center gap-2">
+                    <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
                       <Spinner /> Loading agents...
                     </div>
                   )}
