@@ -19,11 +19,16 @@ type Props = {
   entry: ResultEntry;
   selectedAgents: string[];
   agents: { name: string; icon: string }[];
+  maps: { name: string; icon: string }[];
   hideEvent?: boolean;
+  hideMap?: boolean;
 };
 
 export function FinderResultEntry(props: Props) {
   const isMobile = useIsMobile();
+  const map = props.maps.find(
+    (m) => m.name.toLowerCase() === props.entry.map.toLowerCase(),
+  );
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-row items-center justify-between gap-2">
@@ -131,6 +136,18 @@ export function FinderResultEntry(props: Props) {
             <p className="text-muted-foreground text-xs text-nowrap no-underline! decoration-0!">
               {props.entry.event.title}
             </p>
+          </div>
+        )}
+        {!props.hideMap && map && (
+          <div className="flex flex-row items-center gap-1">
+            <Image
+              src={map.icon}
+              alt=""
+              height={40}
+              width={100}
+              className="h-6"
+            />
+            {props.entry.map.charAt(0).toUpperCase() + props.entry.map.slice(1)}
           </div>
         )}
         <Badge variant={props.entry.won ? "default" : "outline"}>
