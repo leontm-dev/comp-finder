@@ -131,6 +131,7 @@ export function FinderResultEntry(props: Props) {
                 height={20}
                 width={20}
                 alt=""
+                className="bg-muted p-px"
               />
             )}
             <p className="text-muted-foreground text-xs text-nowrap no-underline! decoration-0!">
