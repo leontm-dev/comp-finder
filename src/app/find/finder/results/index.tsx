@@ -1,11 +1,11 @@
-import { Accordion } from "@/components/ui/accordion";
-import { Spinner } from "@/components/ui/spinner";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { type FinderResult } from "@/services/finder/types/result.types";
-import { CompResult } from "@/types/result.type";
 import { useQueryState } from "nuqs";
 import { DisplayFinderResultsByEvent } from "./display-by-event";
 import { DisplayFinderResultsByMap } from "./display-by-map";
+import { DisplayFinderResultsByTeam } from "./display-by-team";
+import { DisplayFinderResultsByComp } from "./display-by-comp";
+import { CompFinderLoader } from "@/components/base-layout/loader";
 
 type Props = {
   loading: boolean;
@@ -19,10 +19,12 @@ export function FinderResultsDisplay(props: Props) {
     defaultValue: "events",
   });
   return (
-    <div className="relative flex h-full">
+    <div className="relative flex h-full flex-col gap-4">
       {(!props.results || props.results.numberOfResults === 0) && (
         <div className="flex h-full w-full flex-col items-center justify-center">
-          {props.loading && <Spinner className="text-primary" />}
+          {props.loading && (
+            <CompFinderLoader className="text-primary size-20" />
+          )}
           {!props.loading && (
             <p className="text-primary italic">
               Currently there are no results to display, maybe adjust the query
@@ -52,6 +54,7 @@ export function FinderResultsDisplay(props: Props) {
                   selectedAgents={props.selectedAgents}
                   agents={props.agents}
                   results={props.results?.byEvent}
+                  maps={props.maps}
                 />
               )}
               {display === "maps" && (
@@ -60,6 +63,22 @@ export function FinderResultsDisplay(props: Props) {
                   agents={props.agents}
                   results={props.results?.byMap}
                   maps={props.maps}
+                />
+              )}
+              {display === "teams" && (
+                <DisplayFinderResultsByTeam
+                  selectedAgents={props.selectedAgents}
+                  agents={props.agents}
+                  maps={props.maps}
+                  results={props.results.byTeam}
+                />
+              )}
+              {display === "comps" && (
+                <DisplayFinderResultsByComp
+                  selectedAgents={props.selectedAgents}
+                  agents={props.agents}
+                  maps={props.maps}
+                  results={props.results.byComp}
                 />
               )}
             </>
