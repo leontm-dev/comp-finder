@@ -6,11 +6,11 @@ import { cn } from "cnfast";
 import Link from "next/link";
 import { Metadata } from "next";
 import { HomepageBackground } from "@/components/homepageBackground";
-import { TrendingResult } from "./trending/customizer/result";s
+import { TrendingResult } from "./trending/customizer/result";
 const blackOpsOne = Black_Ops_One({ weight: "400" });
 
 export const metadata: Metadata = {
-  title: "Comp finder",
+  title: "comp finder",
   description:
     "Comp finder is a service that analyses pro teams and most importantly their comps. Find teams that are playing exactly your comp or discover the most trending comp on a certain map.",
   robots: { index: true, follow: true },
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     "reyna",
   ],
 };
-export default function Home() {
+export default async function HomePage_Server() {
   return (
     <HomepageBackground
       contents={
