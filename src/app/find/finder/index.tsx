@@ -22,7 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -34,11 +33,9 @@ import { cn } from "cnfast";
 import { API } from "@/services/api";
 import { VlrEvent } from "@/types/event.type";
 import { Maps } from "@/types/maps.enum";
-import { CompResult } from "@/types/result.type";
 import {
   Form,
   Field as FormischField,
-  getInput,
   setInput,
   useForm,
   type SubmitHandler,
@@ -48,20 +45,6 @@ import Image from "next/image";
 import React from "react";
 import { toast } from "sonner";
 import * as v from "valibot";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { useQueryState } from "nuqs";
 import { encodeKAYO } from "@/lib/agent";
 import {
@@ -78,7 +61,6 @@ import { type FinderResult } from "@/services/finder/types/result.types";
 import { CompFinderLoader } from "@/components/base-layout/loader";
 
 export function CombFinderSelectionComponent() {
-  const [resultsOpen, setResultsOpen] = React.useState<boolean>(false);
   const [results, setResults] = React.useState<FinderResult | null>();
   const [agents, setAgents] = React.useState<{ name: string; icon: string }[]>(
     [],
@@ -301,7 +283,6 @@ export function CombFinderSelectionComponent() {
           "Found some teams that are playing the agents you selected.",
         );
         setResults(res.data);
-        setResultsOpen(true);
       })
       .catch((err) => {
         toast.error("Couldn't reach the backend. Try again later!");

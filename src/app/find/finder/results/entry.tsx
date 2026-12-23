@@ -1,12 +1,6 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@/components/ui/hover-card";
 import { useIsMobile } from "@/hooks/is-mobile";
 import { decodeKAYO } from "@/lib/agent";
 import { cn } from "cnfast";
