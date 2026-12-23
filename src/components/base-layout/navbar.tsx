@@ -7,6 +7,7 @@ import { VariantProps } from "class-variance-authority";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { GithubIcon } from "@hugeicons/core-free-icons";
 import { ModeToggle } from "../mode-toggle";
+import { CompFinderLogo } from "./logo";
 
 type Props = {
   className?: HTMLDivElement["className"];
@@ -24,15 +25,18 @@ export function Navbar(props: Props) {
       )}
     >
       <Link href={"/"}>
-        <h2
-          className={cn(
-            blackOpsOne.className,
-            "text-2xl font-bold hover:cursor-pointer",
-            props.textClassName,
-          )}
-        >
-          comp finder
-        </h2>
+        <div className="flex flex-row items-center gap-2">
+          <CompFinderLogo className="size-8" />
+          <h2
+            className={cn(
+              blackOpsOne.className,
+              "text-2xl font-bold text-nowrap hover:cursor-pointer",
+              props.textClassName,
+            )}
+          >
+            comp finder
+          </h2>
+        </div>
       </Link>
       <div className="flex flex-row items-center gap-2">
         {props.showToggle && <ModeToggle />}
