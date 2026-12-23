@@ -13,6 +13,7 @@ type Props = {
   results: ResultsByEvent;
   selectedAgents: string[];
   agents: { name: string; icon: string }[];
+  maps: { name: string; icon: string }[];
 };
 export function DisplayFinderResultsByEvent(props: Props) {
   return (
@@ -24,6 +25,7 @@ export function DisplayFinderResultsByEvent(props: Props) {
     >
       {Object.entries(props.results)
         .sort((a, b) => parseInt(b[0]) - parseInt(a[0]))
+        .sort((a, b) => b[1].length - a[1].length)
         .map((event) => {
           const entries = event[1];
           return (
@@ -53,6 +55,7 @@ export function DisplayFinderResultsByEvent(props: Props) {
                     selectedAgents={props.selectedAgents}
                     agents={props.agents}
                     key={JSON.stringify(entry)}
+                    maps={props.maps}
                     entry={entry}
                     hideEvent
                   />
