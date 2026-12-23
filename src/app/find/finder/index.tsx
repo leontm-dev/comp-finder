@@ -75,6 +75,7 @@ import { SideHeader } from "@/components/base-layout/side-header";
 import Link from "next/link";
 import { FinderResultsDisplay } from "./results";
 import { type FinderResult } from "@/services/finder/types/result.types";
+import { CompFinderLoader } from "@/components/base-layout/loader";
 
 export function CombFinderSelectionComponent() {
   const [resultsOpen, setResultsOpen] = React.useState<boolean>(false);
@@ -326,7 +327,7 @@ export function CombFinderSelectionComponent() {
                   <FieldLabel htmlFor="form-agents">Comp</FieldLabel>
                   {assetsLoading && (
                     <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
-                      <Spinner /> Loading agents...
+                      <CompFinderLoader className="size-6" /> Loading agents...
                     </div>
                   )}
                   {!assetsLoading && (
@@ -394,7 +395,8 @@ export function CombFinderSelectionComponent() {
                   <FieldLabel htmlFor="form-map">Map</FieldLabel>
                   {assetsLoading && (
                     <div className="text-muted-foreground flex flex-row items-center gap-2 text-sm">
-                      <Spinner /> Maps are being loaded in...
+                      <CompFinderLoader className="size-6" /> Maps are being
+                      loaded in...
                     </div>
                   )}
                   {!assetsLoading && (
@@ -466,7 +468,8 @@ export function CombFinderSelectionComponent() {
                     </InputGroup>
                     {eventsLoading && (
                       <div className="text-muted-foreground flex flex-row items-center gap-2">
-                        <Spinner /> Events are loading...
+                        <CompFinderLoader className="size-6" /> Events are
+                        loading...
                       </div>
                     )}
                     {!eventsLoading && (
@@ -688,7 +691,7 @@ export function CombFinderSelectionComponent() {
                 </Field>
               )}
             </FormischField>
-            <div className="flex flex-row items-center gap-2">
+            <div className="sticky bottom-0 left-0 flex flex-row items-center gap-2">
               <Button disabled={loading} type="submit" className={"w-min"}>
                 {loading ? (
                   "Loading... "
