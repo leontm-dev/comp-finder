@@ -4,7 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ResultsByMap } from "@/services/finder/types/result.types";
+import { ResultsByMap } from "@/services/discover/find/types/result.types";
 import { FinderResultEntry } from "./entry";
 import Image from "next/image";
 import { Black_Ops_One } from "next/font/google";

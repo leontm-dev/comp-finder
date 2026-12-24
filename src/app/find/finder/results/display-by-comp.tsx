@@ -4,10 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import {
-  ResultsByComp,
-  ResultsByMap,
-} from "@/services/finder/types/result.types";
+import { ResultsByComp } from "@/services/discover/find/types/result.types";
 import { FinderResultEntry } from "./entry";
 import Image from "next/image";
 import { decodeKAYO } from "@/lib/agent";

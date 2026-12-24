@@ -57,7 +57,7 @@ import {
 import { SideHeader } from "@/components/base-layout/side-header";
 import Link from "next/link";
 import { FinderResultsDisplay } from "./results";
-import { type FinderResult } from "@/services/finder/types/result.types";
+import { type FinderResult } from "@/services/discover/find/types/result.types";
 import { CompFinderLoader } from "@/components/base-layout/loader";
 
 export function CombFinderSelectionComponent() {
@@ -253,7 +253,7 @@ export function CombFinderSelectionComponent() {
 
   const handleSubmit: SubmitHandler<typeof SettingsFormSchema> = (output) => {
     setLoading(true);
-    API.Finder.findComp(
+    API.Discover.Find.findComp(
       output.agents,
       output.map ? output.map.toLowerCase() : undefined,
       output.events,

@@ -1,5 +1,5 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { type FinderResult } from "@/services/finder/types/result.types";
+import { type FinderResult } from "@/services/discover/find/types/result.types";
 import { useQueryState } from "nuqs";
 import { DisplayFinderResultsByEvent } from "./display-by-event";
 import { DisplayFinderResultsByMap } from "./display-by-map";

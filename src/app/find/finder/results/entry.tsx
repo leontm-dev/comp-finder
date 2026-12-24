@@ -7,7 +7,7 @@ import { cn } from "cnfast";
 import { ClockArrowUp, MonitorPlay } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { ResultEntry } from "@/services/finder/types/result.types";
+import { ResultEntry } from "@/services/discover/find/types/result.types";
 
 type Props = {
   entry: ResultEntry;

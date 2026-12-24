@@ -4,7 +4,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { ResultsByTeam } from "@/services/finder/types/result.types";
+import { ResultsByTeam } from "@/services/discover/find/types/result.types";
 import { FinderResultEntry } from "./entry";
 import Image from "next/image";
 import React from "react";
