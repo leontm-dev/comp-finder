@@ -45,11 +45,6 @@ export function Navbar(props: Props) {
             <HugeiconsIcon icon={GithubIcon} />
           </Button>
         </Link>
-        <Link href={"/trending"}>
-          <Button variant={"secondary"}>
-            <Sparkles /> Trending
-          </Button>
-        </Link>
         <Link href={"/find"}>
           <Button variant={props.buttonVariant || "default"}>
             <Search /> Find

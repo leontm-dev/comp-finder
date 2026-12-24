@@ -1,7 +1,7 @@
+import { APIDiscoverCollection } from "./discover";
 import { APIEventsCollection } from "./events";
-import { APIFinderCollection } from "./finder";
 
 export const API = {
-  Finder: APIFinderCollection,
+  Discover: APIDiscoverCollection,
   Events: APIEventsCollection,
 } as const;

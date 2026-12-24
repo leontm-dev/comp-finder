@@ -21,11 +21,6 @@ export function SiteHeader(props: Props) {
             <HugeiconsIcon icon={GithubIcon} />
           </Button>
         </Link>
-        <Link href={"/trending"}>
-          <Button variant={"secondary"}>
-            <Sparkles /> Trending
-          </Button>
-        </Link>
         <Link href={"/find"}>
           <Button variant={"default"}>
             <Search /> Find

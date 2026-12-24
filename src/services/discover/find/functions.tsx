@@ -22,7 +22,7 @@ export async function findComp(
     | "needsToHaveVod"
     | "patch"
     | "patchBehavior"
-  >("/finder", {
+  >("/discover/find", {
     eventIds: eventIds ? eventIds.join(",") : undefined,
     agents: agents
       .map((agent) => encodeURIComponent(encodeKAYO(agent.trim())))
@@ -38,18 +38,4 @@ export async function findComp(
     patch: patch ? patch.toString() : undefined,
     patchBehavior,
   });
-}
-
-export async function getTrending(patch: number, patchRange: number = 2) {
-  return await callApiRoute<{
-    events: { name: string; icon: string | null; id: string }[];
-    result: object;
-  }>(
-    "/finder/trending",
-    {
-      patchRange: patchRange ? patchRange.toString() : undefined,
-      patch: patch.toString(),
-    },
-    { method: "GET" },
-  );
 }
