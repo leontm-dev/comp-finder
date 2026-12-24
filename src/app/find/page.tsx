@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { CombFinderSelectionComponent } from "./finder";
 import { Metadata } from "next";
+import { CompFinderLoader } from "@/components/base-layout/loader";
 
 export const metadata: Metadata = {
   title: "Find | comp-finder",
@@ -25,6 +27,16 @@ export const metadata: Metadata = {
     "filters",
   ],
 };
-export default function FindPage() {
-  return <CombFinderSelectionComponent />;
+export default async function FindPage_Server() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-screen flex-col items-center justify-center">
+          <CompFinderLoader className="text-primary size-20" />
+        </div>
+      }
+    >
+      <CombFinderSelectionComponent />
+    </Suspense>
+  );
 }
